@@ -48,7 +48,7 @@ def http_session() -> requests.Session:
     return session
 
 st.set_page_config(
-    page_title="Grand Line Draft · Dual Anime Edition 6.0.3",
+    page_title="Grand Line Draft · Dual Anime Edition 6.1.0",
     page_icon="🏴‍☠️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -68,6 +68,7 @@ st.session_state.setdefault("anime_universe", "one_piece")
 ACTIVE_UNIVERSE = st.session_state.get("anime_universe", "one_piece")
 IS_NARUTO = ACTIVE_UNIVERSE == "naruto"
 ANIME_NAME = "Naruto Shippuden · The Last" if IS_NARUTO else "One Piece"
+DEFAULT_RATING_WEIGHTS = ({"power": .68, "haki": .16, "abilities": .16, "versatility": 0.0} if IS_NARUTO else {"power": .62, "haki": .20, "abilities": .14, "versatility": .04})
 RESOURCE_LABEL = "Chakra" if IS_NARUTO else "Haki"
 DATA_DIR = BASE_DIR / "naruto" if IS_NARUTO else BASE_DIR
 CHARACTERS_FILE = DATA_DIR / "characters.json"
@@ -79,7 +80,7 @@ AUTOSAVE_FILE = SAVE_DIR / "autosave.json"
 PORTRAIT_LINKS_FILE = BASE_DIR / "portrait_links.json"
 API_BASE = None if IS_NARUTO else "https://onepieceapi.com/api/characters"
 FANDOM_API = "https://naruto.fandom.com/api.php" if IS_NARUTO else "https://onepiece.fandom.com/api.php"
-USER_AGENT = "GrandLineDraft/6.0.3 (dual-anime fan game; isolated One Piece and Naruto datasets)"
+USER_AGENT = "GrandLineDraft/6.1.0 (dual-anime fan game; isolated One Piece and Naruto datasets)"
 PORTRAIT_DIR.mkdir(exist_ok=True)
 
 # Local custom component: animation and drag-and-drop run in the browser rather
@@ -228,7 +229,7 @@ def get_rating_data() -> dict[str, Any]:
         return json.loads(RATINGS_FILE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {
-            "weights": {"power": .68, "haki": .14, "abilities": .14, "versatility": .04},
+            "weights": DEFAULT_RATING_WEIGHTS,
             "characters": {},
             "sources": {},
         }
@@ -430,7 +431,7 @@ def _build_character_profile_cached(
 def character_profile(character: dict[str, Any]) -> dict[str, Any]:
     name = str(character.get("name", ""))
     rating_entry = dict(get_rating_data().get("characters", {}).get(name, {}))
-    weights = get_rating_data().get("weights", {"power": .68, "haki": .14, "abilities": .14, "versatility": .04})
+    weights = get_rating_data().get("weights", DEFAULT_RATING_WEIGHTS)
     live_record = None if IS_NARUTO else live_bounty_for(name)
     if IS_NARUTO:
         # The scoring engine keeps its historical internal key, but Naruto UI and data use Chakra.
@@ -538,7 +539,7 @@ def analyze_team(team: list[dict[str, Any]]) -> dict[str, Any]:
     chemistry = sum(pairs) / len(pairs) if pairs else 50.0
 
     ratings = get_rating_data()
-    configured = ratings.get("weights", {"power": .68, "haki": .14, "abilities": .14, "versatility": .04})
+    configured = ratings.get("weights", DEFAULT_RATING_WEIGHTS)
     avg_values = {
         "power": average("power"),
         "abilities": average("abilities"),
@@ -548,7 +549,7 @@ def analyze_team(team: list[dict[str, Any]]) -> dict[str, Any]:
     haki_avg = sum(float(p["haki_score"]) for p in confirmed_haki) / len(confirmed_haki) if confirmed_haki else None
     haki_unknown_count = len(profiles) - len(confirmed_haki)
 
-    # If at least one Haki profile is confirmed, use the configured 14% Haki component
+    # If at least one Haki profile is confirmed, use the configured 20% Haki component
     # as the average of confirmed Haki users only. Unknowns are not zeroes and do
     # not enter that average/denominator. If none is confirmed, omit Haki and
     # renormalize the other criteria to avoid penalizing lack of data.
@@ -963,7 +964,7 @@ def online_can_control(player_key: str, variant: str | None = None) -> bool:
 def current_game_state() -> dict[str, Any]:
     state = {key: st.session_state.get(key) for key in GAME_STATE_KEYS if key in st.session_state}
     state["anime_universe"] = ACTIVE_UNIVERSE
-    return {"app": "Grand Line Draft 6.0", "schema_version": 4,
+    return {"app": "Grand Line Draft 6.1.0", "schema_version": 4,
             "saved_at": datetime.now().astimezone().isoformat(timespec="seconds"), "state": state}
 
 
@@ -1078,7 +1079,7 @@ def make_portable_backup() -> bytes:
     persist_game_state()
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-        wanted = ["app.py", "characters.json", "character_ratings.json", "matchup_results.json.gz", "portrait_links.json", "requirements.txt", "README.md", "CHANGELOG_6_0.md", "ONLINE_SETUP.md", "online_schema.sql", "cloud_portraits_schema.sql", "POWER_MATRIX_V5_REVIEW.md", "POWER_MATRIX_V5_RANKINGS.csv", "POWER_MATRIX_V5_MATCHUPS.csv", "POWER_MATRIX_NARUTO_RANKINGS.csv", "POWER_MATRIX_NARUTO_MATCHUPS.csv", "Start_GrandLineDraft.bat", "CHANGELOG_5_0_2.md"]
+        wanted = ["app.py", "characters.json", "character_ratings.json", "matchup_results.json.gz", "portrait_links.json", "requirements.txt", "README.md", "CHANGELOG_6_0.md", "ONLINE_SETUP.md", "online_schema.sql", "cloud_portraits_schema.sql", "POWER_MATRIX_V6_1_REVIEW.md", "POWER_MATRIX_V6_1_RANKINGS.csv", "POWER_MATRIX_V6_1_MATCHUPS.csv", "generate_power_matrix.py", "BALANCE_REVIEW_2026-12-14.md", "CHANGELOG_6_1_0.md", "POWER_MATRIX_NARUTO_RANKINGS.csv", "POWER_MATRIX_NARUTO_MATCHUPS.csv", "Start_GrandLineDraft.bat", "CHANGELOG_5_0_2.md"]
         for filename in wanted:
             item = BASE_DIR / filename
             if item.exists():
@@ -2134,7 +2135,7 @@ def render_character_analysis(character: dict[str, Any]) -> None:
     profile = character_profile(character)
     # Card always exposes the four draft-defining details requested: Power, bounty, Haki and abilities.
     st.markdown(
-        f'<div class="draft-card-banner"><div class="draft-card-kicker">PEAK FORM · MANGA BIS KAPITEL 1198</div>'
+        f'<div class="draft-card-banner"><div class="draft-card-kicker">PEAK FORM · MANGA BIS KAPITEL 1201</div>'
         f'<div class="draft-card-name">{safe_text(character.get("name", "Unbekannt"))}</div>'
         f'<div class="draft-card-sub">{safe_text(character.get("faction", ""))} · {safe_text(character.get("role", ""))}</div>'
         f'<div class="score-pills"><span class="score-pill">POWER {int(profile["power"])}/100</span>'
@@ -2551,10 +2552,15 @@ def matchup_effect(character_a: dict[str, Any], character_b: dict[str, Any]) -> 
 def duel_rating(character: dict[str, Any]) -> float:
     profile = character_profile(character)
     stats = profile.get("combat_stats", {})
-    weights = {
+    # Match the generated matrix exactly: One Piece shifted 6 pp from Power to Haki.
+    # Naruto keeps its previous 55/10 duel weighting and separate matrix.
+    weights = ({
         "power": 0.55, "haki": 0.10, "abilities": 0.12, "versatility": 0.03,
         "offense": 0.05, "defense": 0.05, "speed": 0.04, "endurance": 0.04, "battle_iq": 0.02,
-    }
+    } if IS_NARUTO else {
+        "power": 0.49, "haki": 0.16, "abilities": 0.12, "versatility": 0.03,
+        "offense": 0.05, "defense": 0.05, "speed": 0.04, "endurance": 0.04, "battle_iq": 0.02,
+    })
     values = {
         "power": float(profile.get("power", 50)),
         "abilities": float(profile.get("abilities", 50)),
@@ -3441,7 +3447,7 @@ Jeder Spieler besetzt jede der fünf Kategorien genau einmal. Der Endwert ist de
         if IS_NARUTO:
             st.markdown("Naruto-Datenbasis: Naruto Shippuden bis zum Kriegsende sowie der Film The Last. Boruto und spätere Fortsetzungen sind ausgeschlossen. Offizielle Naruto-Seiten belegen Rollen und dargestellte Fähigkeiten; die exakten Zahlen sind eigene Fan-Schätzungen, keine offiziellen Databook-Werte. Hamuras Ninjutsu-/Fähigkeitenpalette bleibt mangels detaillierter Darstellung ausdrücklich unbekannt.")
         else:
-            st.markdown("Die Wertung trennt bestätigte Manga-Fakten von Fan-Schätzungen. Verwendete Referenzen umfassen [One Piece Wiki – Teufelsfrucht](https://onepiece.fandom.com/wiki/Devil_Fruit), [Charlotte Katakuri](https://onepiece.fandom.com/wiki/Charlotte_Katakuri), [Boa Hancock](https://onepiece.fandom.com/wiki/Boa_Hancock), [Joy Boy](https://onepiece.fandom.com/wiki/Joy_Boy), [Loki](https://onepiece.fandom.com/wiki/Loki), [OPwiki – aktuelle Kapitel](https://opwiki.org/wiki/Aktuelle_Kapitel) und die [offizielle Kapitelübersicht](https://www.viz.com/shonenjump/chapters/one-piece). Community-Videos und Foren helfen beim Vergleich, gelten aber nicht als Kanonbeweis. Bewertungsstand: Kapitel 1198 (veröffentlicht am 08.11.2026).")
+            st.markdown("Die Wertung trennt bestätigte Manga-Fakten von Fan-Schätzungen. Bewertungsstand: Kapitel 1201 (07.12.2026). Verwendete Referenzen umfassen [One Piece Wiki – Teufelsfrucht](https://onepiece.fandom.com/wiki/Devil_Fruit), [Charlotte Katakuri](https://onepiece.fandom.com/wiki/Charlotte_Katakuri), [Boa Hancock](https://onepiece.fandom.com/wiki/Boa_Hancock), [Joy Boy](https://onepiece.fandom.com/wiki/Joy_Boy), [Loki](https://onepiece.fandom.com/wiki/Loki), [OPwiki – aktuelle Kapitel](https://opwiki.org/wiki/Aktuelle_Kapitel) und die [offizielle Kapitelübersicht](https://www.viz.com/shonenjump/chapters/one-piece). Community-Videos und Foren helfen beim Vergleich, gelten aber nicht als Kanonbeweis. Bewertungsstand: Kapitel 1201 (veröffentlicht am 07.12.2026). Kapitel 1201 liefert keinen neuen bestätigten Haki-Meisterschafts-Feat für Luffy; die neue Zoan-Kontrollproblematik wird als Einschränkung berücksichtigt.")
     if st.button("🏴‍☠️ Charakter-Explorer anzeigen / schließen", key="toggle_roster_ranking", use_container_width=True):
         st.session_state["show_roster_browser_ranking"] = not st.session_state.get("show_roster_browser_ranking", False)
         st.rerun()
@@ -4006,7 +4012,7 @@ with hero_left:
     if IS_NARUTO:
         hero_html = '''<div class="brand-row"><div class="hero-mark">忍</div><div><div class="eyebrow">THE SHINOBI AUCTION GAME</div><h1>GRAND LINE <span class="gold">DRAFT</span></h1><div class="hero-sub">DUAL ANIME EDITION · NARUTO SHIPPUDEN + THE LAST · OHNE BORUTO &nbsp;·&nbsp; Stelle dein Shinobi-Team zusammen. Überbiete deinen Rivalen.</div></div></div>'''
     else:
-        hero_html = '''<div class="brand-row"><div class="hero-mark">☠</div><div><div class="eyebrow">THE PIRATE AUCTION GAME</div><h1>GRAND LINE <span class="gold">DRAFT</span></h1><div class="hero-sub">DUAL ANIME EDITION 6.0.3 · ONE PIECE / NARUTO SHIPPUDEN &nbsp;·&nbsp; Stelle dein Team zusammen. Überbiete deinen Rivalen. Gewinne den Draft.</div></div></div>'''
+        hero_html = '''<div class="brand-row"><div class="hero-mark">☠</div><div><div class="eyebrow">THE PIRATE AUCTION GAME</div><h1>GRAND LINE <span class="gold">DRAFT</span></h1><div class="hero-sub">DUAL ANIME EDITION 6.1.0 · ONE PIECE / NARUTO SHIPPUDEN &nbsp;·&nbsp; Stelle dein Team zusammen. Überbiete deinen Rivalen. Gewinne den Draft.</div></div></div>'''
     st.markdown(hero_html, unsafe_allow_html=True)
 with hero_right:
     active_ai_mode = rank_is_ai_mode() if st.session_state.get("draft_variant", "classic") == "ranking" else is_ai_mode()
@@ -4030,7 +4036,7 @@ with mode_b:
 if st.session_state.draft_variant == "ranking":
     rank_render_mode()
     persist_game_state()
-    st.markdown('<div class="footer-note">GRAND LINE DRAFT · DUAL ANIME EDITION 6.0.3 · ONE PIECE / NARUTO SHIPPUDEN · Fan-Modell.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="footer-note">GRAND LINE DRAFT · DUAL ANIME EDITION 6.1.0 · ONE PIECE / NARUTO SHIPPUDEN · Fan-Modell.</div>', unsafe_allow_html=True)
     st.stop()
 
 st.markdown('<div class="stat-strip">' + html_stat("Charaktere im Pool", f'<span>{remaining_count}</span> / {len(get_characters())}') + html_stat("Auktionen abgeschlossen", f'<span>{num_sold}</span>') + html_stat("Startbudget", f'<span>{money(START_BUDGET)}</span> p. P.') + html_stat("Teamgröße", '<span>5</span> Slots') + '</div>', unsafe_allow_html=True)
@@ -4172,7 +4178,7 @@ with st.container(border=True):
     if IS_NARUTO:
         team_note = '<div class="analysis-note">Stand: Naruto Shippuden + The Last; keine Boruto-Inhalte. Teamwertung: Power Level 68 %, Chakra 16 % und Fähigkeiten 16 %. Einzelduelle nutzen die getrennte Naruto-Matrix mit 15.000 vorab berechneten Ergebnisziehungen je Paarung; Angriff, Defensive, Tempo, Ausdauer und Kampftaktik fließen ein. Chakra ist ein relativer Fan-Schätzwert. Intelligenz ist ein kleiner Zusatzbonus bis +0,45 Punkte; Teamchemie kann bis zu ±2 Punkte beitragen. Alle fünf Teamplätze sind gleichwertig.</div>'
     else:
-        team_note = '<div class="analysis-note">Stand: One Piece Manga-Kapitel 1198; alle Figuren in ihrer stärksten belegten Peak-/Prime-Form. Teamwertung: Power Level 68 %, bestätigtes Haki 14 %, Fähigkeiten/Nutzwert 14 % und Vielseitigkeit 4 %. Einzelduelle nutzen die separate One-Piece-Power-Matrix mit 15.000 vorab berechneten Ergebnisziehungen je Paarung; Angriff, Defensive, Tempo, Ausdauer und Kampftaktik sind Teil der Ausgangsprofile. Der Haki-Wert wird ausschließlich aus den Teammitgliedern mit bestätigter Haki-Anwendung gemittelt. Nicht bestätigte/unklare Haki-Daten werden nicht als 0 gewertet und nicht in den Nenner aufgenommen. Wenn für keinen Charakter Haki bestätigt ist, entfällt der Haki-Faktor und die übrigen Gewichte werden proportional normalisiert. Intelligenz ist nur ein kleiner Bonus bis +0,45 Punkte; Teamchemie kann bis zu ±2 Punkte beitragen. Alle Teamplätze sind gleichwertig; es gibt keinen Kapitäns- oder Vizekapitänsbonus. Kopfgeld und Status bestimmen nie direkt die Gesamtwertung.</div>'
+        team_note = '<div class="analysis-note">Stand: One Piece Manga-Kapitel 1201 (07.12.2026); alle Figuren in ihrer stärksten belegten Peak-/Prime-Form. Teamwertung: Power Level 62 %, bestätigtes Haki 20 %, Fähigkeiten/Nutzwert 14 % und Vielseitigkeit 4 %. Einzelduelle nutzen die separate One-Piece-Power-Matrix mit 15.000 vorab berechneten Ergebnisziehungen je Paarung; Angriff, Defensive, Tempo, Ausdauer und Kampftaktik sind Teil der Ausgangsprofile. Der Haki-Wert wird ausschließlich aus den Teammitgliedern mit bestätigter Haki-Anwendung gemittelt. Nicht bestätigte/unklare Haki-Daten werden nicht als 0 gewertet und nicht in den Nenner aufgenommen. Wenn für keinen Charakter Haki bestätigt ist, entfällt der Haki-Faktor und die übrigen Gewichte werden proportional normalisiert. Intelligenz ist nur ein kleiner Bonus bis +0,45 Punkte; Teamchemie kann bis zu ±2 Punkte beitragen. Alle Teamplätze sind gleichwertig; es gibt keinen Kapitäns- oder Vizekapitänsbonus. Kopfgeld und Status bestimmen nie direkt die Gesamtwertung.</div>'
     st.markdown(team_note, unsafe_allow_html=True)
     team_a = analyze_team(st.session_state.players["A"]["team"])
     team_b = analyze_team(st.session_state.players["B"]["team"])
@@ -4290,7 +4296,7 @@ with st.container(border=True):
             st.markdown(f'<div class="result-wrap"><div class="eyebrow">GEWINN-TENDENZ · ZUSÄTZLICH ZUM PUNKTESTAND</div><h3>{safe_text(leader if leader == "Unentschieden" else leader + " liegt nach Power Level und Kontern vorn")}</h3><div style="display:flex;justify-content:space-between;gap:12px;margin:8px 0 6px"><b>{safe_text(players["A"]["name"])}: {p_a:.0f}%</b><b>{safe_text(players["B"]["name"])}: {p_b:.0f}%</b></div></div>', unsafe_allow_html=True)
             st.progress(p_a / 100, text="Modell-Tendenz aus Teamstärke, Teamchemie und zugeordneten Einzelduellen – keine objektive Siegwahrscheinlichkeit")
             st.markdown(f'<div class="analysis-note">{safe_text(battle_text(players["A"]["name"], team_a, players["B"]["name"], team_b, matchups))}</div>', unsafe_allow_html=True)
-            matrix_version = "Naruto-Matrix 1.4" if IS_NARUTO else "One-Piece-Matrix 5.1"
+            matrix_version = "Naruto-Matrix 1.4" if IS_NARUTO else "One-Piece-Matrix 6.1"
             pair_count = int(get_rating_data().get("matchup_method", {}).get("unique_pairs", len(get_matchup_rows())))
             st.caption(f"Die Einzelduell-Prognosen stammen aus der separaten {matrix_version} mit 15.000 Ergebnisziehungen pro Paarung. Sie sind Modellschätzungen, keine garantierten Canon-Ergebnisse; der Matchmaker sucht möglichst ausgeglichene Paarungen.")
             st.markdown("### ⚔️ Taktisches Matchmaking · Einzelduelle")
@@ -4336,8 +4342,8 @@ with st.container(border=True):
 **Kartenwerte und interne Teamwertung**
 - Das sichtbare Power Level bewertet die stärkste bekannte Prime-Form anhand von Manga-Leistungen, Kampfdarstellung und Einordnung.
 - Die Charakterkarte zeigt Power Level, Haki-Fähigkeit (wenn bestätigt), Kopfgeld und Fähigkeiten/Nutzwert.
-- Die Team-Grundwertung nutzt Power Level 68 %, Haki 14 %, Fähigkeiten/Nutzwert 14 % und Vielseitigkeit 4 %.
-- **Faire Haki-Regel:** Es zählt ausschließlich der Durchschnitt der Charaktere mit bestätigter Haki-Anwendung. Unbestätigte oder unklare Daten sind nicht 0 und werden aus dem Nenner entfernt. Beispiel: Sind vier von fünf Figuren bestätigt, wird der Haki-Durchschnitt aus diesen vier berechnet; der Haki-Faktor bleibt bei 14 %. Sind drei bestätigt, zählt der Durchschnitt dieser drei usw.
+- Die Team-Grundwertung nutzt Power Level 62 %, bestätigtes Haki 20 %, Fähigkeiten/Nutzwert 14 % und Vielseitigkeit 4 %.
+- **Faire Haki-Regel:** Es zählt ausschließlich der Durchschnitt der Charaktere mit bestätigter Haki-Anwendung. Unbestätigte oder unklare Daten sind nicht 0 und werden aus dem Nenner entfernt. Beispiel: Sind vier von fünf Figuren bestätigt, wird der Haki-Durchschnitt aus diesen vier berechnet; der Haki-Faktor bleibt bei 20 %. Sind drei bestätigt, zählt der Durchschnitt dieser drei usw.
 - Wenn bei keinem Teammitglied Haki bestätigt ist, wird der Haki-Faktor ausgelassen und die übrigen Gewichte werden proportional normalisiert, sodass fehlende Daten keinen künstlichen Nachteil erzeugen.
 - Die Haki-Werte sind Fan-Einschätzungen der gezeigten Haki-Meisterschaft, keine offiziellen Power-Level. „Nicht bestätigt“ bedeutet nicht, dass die Figur unmöglich Haki beherrscht, sondern dass keine ausreichende Bestätigung im verwendeten Kanon-Nachweis vorliegt.
 - Intelligenz bleibt ein kleiner Bonus bis maximal +0,45 Punkte für das Team. Teamchemie ist bei 50 neutral und kann bis zu ±2 Punkte beitragen. Alle Teamplätze sind gleichwertig; es gibt keinen Kapitäns- oder Vizekapitänsbonus. Kopfgeld und Status fließen nicht in die Gesamtwertung ein.
@@ -4348,14 +4354,14 @@ Jedes One-Piece-Profil enthält einen Haki-Status, einen Score (oder `null`), ge
 **Taktisches Matchmaking:** Das Modell stellt passende Einzelduelle zusammen und kann Konter wie Ruffy gegen Enel oder Sanji gegen Nami berücksichtigen. Die Slot-Reihenfolge bringt keinen Vorteil.
 
 **Stand und Quellenprüfung**
-- Bewertungsstichtag: **Manga-Kapitel 1198 vom 8. November 2026**. Das ist der am 16. November 2026 neueste veröffentlichte Manga-Stand; Kapitel 1199 ist für den 22. November 2026 angekündigt.
+- Bewertungsstichtag: **Manga-Kapitel 1201 vom 7. Dezember 2026**. Kapitel 1202 ist offiziell für den 20. Dezember 2026 angekündigt; Kapitel 1201 ist der aktuell veröffentlichte Stand.
 - **Kanon vor Community:** bestätigte Manga-Feats, bestätigte Haki-Arten und im Manga gezeigte Technik stehen über Titeln, Kopfgeld, Anime-Inszenierung und Fan-Rankings. Anime-Zusatzmaterial und Filme zählen nicht automatisch als Beleg.
 - OPwiki und One Piece Wiki dienen dem Nachschlagen von Charakteren, Techniken und Haki-Arten. Analysen wie Library of Ohara, YouTube-Rankings und Fan-Foren dienen als zusätzliche Perspektiven – nicht als Beweis für eine offizielle Rangfolge.
 - Die **Shanks-über-Kaido-Einordnung (97 zu 96)** ist eine bewusste Modellentscheidung: Shanks' Spitzen-Königshaki, Zukunftssicht/Observation-Killing und sein Kid-Feat geben ihm im Draft einen kleinen Vorsprung. Das ist kein im Manga endgültig bestätigter Satz, dass Shanks jedes Duell gegen Kaido gewinnen würde; Kaidos Ausdauer, Körper, Frucht und Wano-Kampfbelastung bleiben berücksichtigt. Gear-5-Ruffy liegt bei 95, mit klaren Zeit-/Energiegrenzen und noch nicht dauerhaft belegter Dominanz über fitte Top-Tiers.
 - Imu und Joy Boy liegen auf 100 als gesetzte Obergrenze, Rocks D. Xebec bei 99, Roger und Prime-Whitebeard bei 98, Prime-Garp bei 98 sowie Shanks und Mihawk bei 97. Mihawk liegt in der reinen Schwertkunst vor Shanks; Shanks führt im separaten Haki-Teilwert.
 - Die Skala ist **kein offizieller Oda-Wert**. 1 Punkt ist keine mathematisch exakte Siegwahrscheinlichkeit; nahe Werte markieren dieselbe Spitzenklasse, keine sichere Reihenfolge.
 
-**Quellen & Gegenpositionen:** [Haki – One Piece Wiki](https://onepiece.fandom.com/wiki/Haki) · [Observationshaki-Nutzer](https://onepiece.fandom.com/wiki/Category:Observation_Haki_Users) · [Rüstungshaki-Nutzer](https://onepiece.fandom.com/wiki/Category:Armament_Haki_Users) · [Königshaki-Nutzer](https://onepiece.fandom.com/wiki/Category:Supreme_King_Haki_Users) · [OPwiki – aktuelle Kapitel](https://opwiki.org/wiki/Aktuelle_Kapitel) · [Offizielle Kapitelübersicht](https://www.viz.com/shonenjump/chapters/one-piece) · [Kapitel 1198](https://www.viz.com/shonenjump/one-piece-chapter-1198/chapter/52017) · [Haki-Analyse bis 1194](https://abysscurrent.com/ranking/strongest-haki-users) · [Zoros Königshaki-Fortschritt](https://abysscurrent.com/manga/does-zoro-have-conquerors-haki) · [Library of Ohara: Analyse zu 1195–1196](https://thelibraryofohara.com/2026/10/20/chapter-secrets-one-piece-chapters-1195-1196-in-depth-analysis/) · [YouTube-Ranking 2026](https://www.youtube.com/watch?v=TxAoXMaavG8) · [YouTube: Top 50 (2026)](https://www.youtube.com/watch?v=vf1M513rCwA) · [Worstgen-Debatte zu 1191](https://worstgen.alwaysdata.net/forum/threads/one-piece-chapter-spoiler-1191-spoilers-discussion.86950/page-53) · [Reddit-Debatte Shanks vs. Kaido](https://www.reddit.com/r/OnePiecePowerScaling/comments/1jwbtjz) · [Deutsches Pirateboard: Loki vs. Kaido](https://www.pirateboard.net/index.php?postID=1003731&thread%2F14472-kapitel-1174-die-st%C3%A4rkste-kreatur-der-welt%2F=)
+**Quellen & Gegenpositionen:** [Haki – One Piece Wiki](https://onepiece.fandom.com/wiki/Haki) · [Observationshaki-Nutzer](https://onepiece.fandom.com/wiki/Category:Observation_Haki_Users) · [Rüstungshaki-Nutzer](https://onepiece.fandom.com/wiki/Category:Armament_Haki_Users) · [Königshaki-Nutzer](https://onepiece.fandom.com/wiki/Category:Supreme_King_Haki_Users) · [OPwiki – aktuelle Kapitel](https://opwiki.org/wiki/Aktuelle_Kapitel) · [Offizielle Kapitelübersicht](https://www.viz.com/shonenjump/chapters/one-piece) · [MANGA Plus – aktuelle Kapitel](https://mangaplus.shueisha.tv/truyen-tranh/one-piece-english-1-en) · [Kapitel 1197 Sanjis Rüstungshaki-/Königshaki-Frage](https://www.grandlinearchives.com/chapters/1197) · [Haki-Analyse bis 1194](https://abysscurrent.com/ranking/strongest-haki-users) · [Zoros Königshaki-Fortschritt](https://abysscurrent.com/manga/does-zoro-have-conquerors-haki) · [Library of Ohara: Analyse zu 1195–1196](https://thelibraryofohara.com/2026/10/20/chapter-secrets-one-piece-chapters-1195-1196-in-depth-analysis/) · [YouTube-Ranking 2026](https://www.youtube.com/watch?v=TxAoXMaavG8) · [YouTube: Top 50 (2026)](https://www.youtube.com/watch?v=vf1M513rCwA) · [Worstgen-Debatte zu 1191](https://worstgen.alwaysdata.net/forum/threads/one-piece-chapter-spoiler-1191-spoilers-discussion.86950/page-53) · [Reddit-Debatte Shanks vs. Kaido](https://www.reddit.com/r/OnePiecePowerScaling/comments/1jwbtjz) · [Deutsches Pirateboard: Loki vs. Kaido](https://www.pirateboard.net/index.php?postID=1003731&thread%2F14472-kapitel-1174-die-st%C3%A4rkste-kreatur-der-welt%2F=)
 
 Die Kampfkraft-, Haki-, Intelligenz- und Chemiewerte sind begründete Fan-Schätzungen, keine offiziellen Zahlen. Porträts werden über direkte Bildlinks, Uploads oder eine explizit gestartete Sammelprüfung lokal im Ordner `portraits/` gespeichert. Die normale Anzeige führt keine Netzwerkabfragen aus. Das Komplett-Backup nimmt diese Bilder samt Link-Metadaten mit; ein normales JSON-Spielstand-Export enthält nur den Spielstatus.
 """)

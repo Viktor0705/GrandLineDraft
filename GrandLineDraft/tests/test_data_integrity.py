@@ -78,7 +78,8 @@ class CharacterDataIntegrityTests(unittest.TestCase):
             "Imu":100, "Joy Boy":100, "Rocks D. Xebec":99,
             "Gol D. Roger":98, "Edward Newgate":98, "Monkey D. Garp":98,
             "Shanks":97, "Dracule Mihawk":97, "Kaido":96, "Monkey D. Luffy":96,
-            "Charlotte Katakuri":89, "Queen":85, "Donquixote Doflamingo":83, "Gecko Moria (Prime)":89, "Kyros":78, "Ashura Doji":87, "Vergo":82, "Kanjuro":80,
+            "Charlotte Katakuri":89, "Queen":86, "Donquixote Doflamingo":83, "Gecko Moria (Prime)":89, "Kyros":78, "Ashura Doji":82, "Vergo":82, "Kanjuro":80,
+            "Kozuki Oden":94, "Borsalino (Kizaru)":93, "Marco":89, "Charlotte Cracker":84, "Charlotte Smoothie":85, "Eustass Kid":88, "Boa Hancock":87, "Koby":84,
         }
         for name, power in expected.items():
             self.assertEqual(self.ratings[name]["power"], power, name)
@@ -98,9 +99,10 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         def chance(a,b):
             row=index[tuple(sorted((a,b)))]
             return row["a_win_probability"] if row["a"]==a else 100-row["a_win_probability"]
-        self.assertTrue(48 <= chance("Shanks","Dracule Mihawk") <= 52)
+        self.assertTrue(48 <= chance("Shanks","Dracule Mihawk") <= 54)
         self.assertGreater(chance("Kaido","Monkey D. Luffy"),50)
         self.assertGreater(chance("Queen","Donquixote Doflamingo"),50)
+        self.assertGreater(chance("Queen","Charlotte Cracker"),50)
         self.assertGreater(chance("Charlotte Katakuri","Boa Hancock"),50)
 
     def test_new_15_character_profiles_are_present(self):
@@ -115,7 +117,11 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         self.assertEqual(method["simulations_per_pair"],15000)
         self.assertEqual(method["unique_pairs"],9730)
         self.assertEqual(method["total_simulated_fights"],145950000)
-        self.assertEqual(self.data["review_summary"]["date"],"2026-11-16")
+        self.assertEqual(self.data["review_summary"]["date"],"2026-12-14")
+        self.assertIn("1201", self.data["anime_cutoff"])
+        self.assertEqual(self.data["weights"], {"power":0.62,"haki":0.20,"abilities":0.14,"versatility":0.04})
+        self.assertEqual(self.data["matchup_method"]["duel_weights"]["haki"], 0.16)
+        self.assertEqual(self.data["matchup_method"]["duel_weights"]["power"], 0.49)
 
     def test_katakuri_haki_recalibration(self):
         kat=self.data["characters"]["Charlotte Katakuri"]
@@ -140,6 +146,94 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         self.assertEqual(moria["confidence"], "Niedrig")
         self.assertIn("nicht vollständig dargestellt", moria["rationale"])
 
+    def test_v6_1_user_requested_haki_anchors_and_consistency(self):
+        luffy=self.ratings["Monkey D. Luffy"]
+        bigmom=self.ratings["Charlotte Linlin"]
+        self.assertEqual(luffy["haki_score"],97)
+        self.assertEqual(luffy["haki_display"],97)
+        self.assertEqual(luffy["ranking_stats"]["haki"],97)
+        self.assertEqual(bigmom["haki_score"],95)
+        self.assertEqual(bigmom["haki_display"],95)
+        self.assertGreater(luffy["haki_score"],bigmom["haki_score"])
+        self.assertEqual(self.ratings["Koby"]["haki_score"],89)
+        self.assertEqual(self.ratings["Ashura Doji"]["haki_score"],85)
+        sanji=self.ratings["Sanji"]
+        self.assertNotIn("Königshaki", " ".join(sanji["haki_types"]))
+        self.assertIsNone(sanji["haki_breakdown"]["conqueror"]["score"])
+        for name,p in self.ratings.items():
+            value=p.get("haki_score")
+            if value is None:
+                self.assertEqual(p.get("haki_display"),"–",name)
+                self.assertIsNone(p["ranking_stats"].get("haki"),name)
+            else:
+                self.assertEqual(p.get("haki_display"),value,name)
+                self.assertEqual(p["ranking_stats"].get("haki"),value,name)
+                self.assertEqual(p["combat_stats"].get("haki_mastery"),value,name)
+
+    def test_v6_1_power_weight_and_matrix_rebuild_metadata(self):
+        self.assertEqual(self.data["weights"], {"power":0.62,"haki":0.20,"abilities":0.14,"versatility":0.04})
+        self.assertEqual(self.data["matchup_method"]["version"],"v6.1.0-one-piece-reweighted-haki-20")
+        self.assertEqual(len(self.matchups),9730)
+        self.assertTrue(all("calibration_offset" in row for row in self.matchups))
+        self.assertTrue(all("chapter 1201" in row["evidence_cutoff"].lower() for row in self.matchups))
+        self.assertEqual(self.ratings["Kozuki Oden"]["power"],94)
+        self.assertEqual(self.ratings["Borsalino (Kizaru)"]["power"],93)
+        self.assertEqual(self.ratings["Marco"]["power"],89)
+        self.assertEqual(self.ratings["Ashura Doji"]["power"],82)
+        self.assertEqual(self.ratings["Charlotte Cracker"]["power"],84)
+        self.assertEqual(self.ratings["Charlotte Smoothie"]["power"],85)
+        self.assertEqual(self.ratings["Queen"]["power"],86)
+        self.assertEqual(self.ratings["Eustass Kid"]["power"],88)
+        self.assertEqual(self.ratings["Boa Hancock"]["power"],87)
+        self.assertEqual(self.ratings["Koby"]["power"],84)
+
 
 if __name__ == "__main__":
     unittest.main()
+
+class CurrentReleaseModelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import sys
+        sys.path.insert(0, str(BASE))
+        import generate_power_matrix as generator
+        cls.generator = generator
+        cls.data = json.loads((BASE / "character_ratings.json").read_text(encoding="utf-8"))
+        cls.ratings = cls.data["characters"]
+        with gzip.open(BASE / "matchup_results.json.gz", "rt", encoding="utf-8") as handle:
+            cls.matchups = json.load(handle)
+
+    def test_requested_team_and_duel_weights(self):
+        self.assertEqual(self.data["weights"], {"power": .62, "haki": .20, "abilities": .14, "versatility": .04})
+        self.assertEqual(self.data["matchup_method"]["duel_weights"], self.generator.WEIGHTS)
+        self.assertAlmostEqual(sum(self.data["weights"].values()), 1.0)
+        self.assertAlmostEqual(sum(self.generator.WEIGHTS.values()), 1.0)
+
+    def test_matrix_base_gaps_match_current_duel_formula(self):
+        scores = {name: self.generator.duel_rating(profile) for name, profile in self.ratings.items()}
+        for row in self.matchups:
+            self.assertAlmostEqual(row["base_score_gap"], round(scores[row["a"]] - scores[row["b"]], 6), places=6)
+            self.assertEqual(row["evidence_cutoff"], "One Piece manga chapter 1201 · 07.12.2026")
+
+    def test_requested_power_and_haki_changes(self):
+        expected = {
+            "Kozuki Oden": 94, "Borsalino (Kizaru)": 93, "Marco": 89,
+            "Ashura Doji": 82, "Charlotte Cracker": 84, "Charlotte Smoothie": 85,
+            "Queen": 86, "Eustass Kid": 88, "Boa Hancock": 87, "Koby": 84,
+        }
+        for name, score in expected.items():
+            self.assertEqual(self.ratings[name]["power"], score, name)
+        self.assertEqual(self.ratings["Charlotte Linlin"]["haki_score"], 95)
+        self.assertEqual(self.ratings["Monkey D. Luffy"]["haki_score"], 97)
+        self.assertEqual(self.ratings["Koby"]["haki_score"], 89)
+        self.assertIsNone(self.ratings["Sanji"]["haki_breakdown"]["conqueror"]["score"])
+
+    def test_app_fallback_uses_new_one_piece_weights_and_preserves_naruto(self):
+        source = (BASE / "app.py").read_text(encoding="utf-8")
+        self.assertIn('"power": 0.49, "haki": 0.16, "abilities": 0.12', source)
+        self.assertIn('"power": 0.55, "haki": 0.10, "abilities": 0.12', source)
+
+    def test_latest_cutoff_metadata(self):
+        self.assertEqual(self.data["anime_cutoff"], "One Piece Manga Kapitel 1201 · 07.12.2026")
+        self.assertEqual(self.data["review_summary"]["cutoff_chapter"], 1201)
+        self.assertIn("1201", self.data["sources"]["official_latest_chapter"])

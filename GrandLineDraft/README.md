@@ -1,4 +1,4 @@
-# Grand Line Draft · Dual Anime Edition 6.0.3
+# Grand Line Draft · Dual Anime Edition 6.1.0
 
 Ein gemeinsames Draft-Spiel mit zwei auswählbaren Anime-Universen: **One Piece** und **Naruto Shippuden**. Der Name und das Auktions-/Draft-Prinzip bleiben erhalten. Charaktere, Bewertungen, Matchups und Spielstände sind pro Universum getrennt. Naruto endet bei **Naruto Shippuden + The Last: Naruto the Movie**; **Boruto ist ausgeschlossen**.
 
@@ -6,7 +6,7 @@ Ein gemeinsames Draft-Spiel mit zwei auswählbaren Anime-Universen: **One Piece*
 
 | Universum | Figuren | Eindeutige Matchups | Ziehungen je Paar | Modellziehungen gesamt |
 |---|---:|---:|---:|---:|
-| One Piece · Manga bis Kapitel 1198 (08.11.2026) | 140 | 9.730 | 15.000 | 145.950.000 |
+| One Piece · Manga bis Kapitel 1201 (07.12.2026) | 140 | 9.730 | 15.000 | 145.950.000 |
 | Naruto Shippuden + The Last | 89 | 3.916 | 15.000 | 58.740.000 |
 | **Gesamt** | **229** | **13.646** | — | **204.690.000** |
 
@@ -37,7 +37,7 @@ streamlit run app.py
 
 ## Classic-Teamwertung
 
-**One Piece:** Power Level 68 %, bestätigtes Haki 14 %, Fähigkeiten/Nutzwert 14 %, Vielseitigkeit 4 %. Nicht quantifizierbares Haki bleibt unbekannt und wird aus dem Haki-Schnitt ausgeschlossen; falls kein Teammitglied einen belastbaren Wert hat, wird der Haki-Anteil ausgelassen und der Rest proportional normalisiert.
+**One Piece:** Power Level 62 %, bestätigtes Haki 20 %, Fähigkeiten/Nutzwert 14 %, Vielseitigkeit 4 %. Nicht quantifizierbares Haki bleibt unbekannt und wird aus dem Haki-Schnitt ausgeschlossen; falls kein Teammitglied einen belastbaren Wert hat, wird der Haki-Anteil ausgelassen und der Rest proportional normalisiert.
 
 **Naruto:** Power Level 68 %, Chakra 16 %, Fähigkeiten 16 %. Chakra ist ein relativer Fan-Schätzwert aus Reserven/Kontrolle und kein offizieller Databook-Wert. Hamuras Fähigkeitswert bleibt in der Anzeige unbekannt; intern wird zur Berechnung neutral 50 verwendet und nicht als kanonischer Score ausgegeben.
 
@@ -86,7 +86,7 @@ Die Eight-Gates-Matchup-Notiz für Might Guy würdigt Night Guy als beinahe töd
 
 ## One-Piece-Stand
 
-Die hochgeladene 5.0.4-Datenbank mit 135 Charakteren wurde beibehalten und um fünf Charaktere auf **140** erweitert: **Kyros, Ashura Doji, Gecko Moria (Prime), Vergo und Kanjuro**. Luffy steht bei Power Level 96 mit der neuen, noch nicht offiziell benannten affenartigen Nika-Darstellung aus Kapitel 1198; sie wird nicht als bestätigtes Gear 6 bezeichnet. Nusjuro hat einen Haki-Gesamtwert und alle drei Teilbereiche. Katakuri bleibt bei Gesamt-Haki 89 (Observation 98, Armament 89, Conqueror 80). Gecko Moria Prime steht bei Power 89 mit niedriger Evidenzsicherheit: seine frühere Rivalität mit Kaido ist bekannt, der konkrete Kampf ist nicht vollständig dargestellt und die Bewertung behauptet keine Gleichwertigkeit.
+Die hochgeladene 5.0.4-Datenbank mit 135 Charakteren wurde beibehalten und um fünf Charaktere auf **140** erweitert: **Kyros, Ashura Doji, Gecko Moria (Prime), Vergo und Kanjuro**. Luffy steht bei Power Level 96 und Haki 97. Kapitel 1201 zeigt, dass der Wille seiner erwachten Zoan-Frucht ihn zeitweise kontrolliert; dies wird als Kontroll-/Ausdauer-Risiko bewertet, nicht als bestätigtes Gear 6 oder Haki-Upgrade. Nusjuro hat einen Haki-Gesamtwert und alle drei Teilbereiche. Katakuri bleibt bei Gesamt-Haki 89 (Observation 98, Armament 89, Conqueror 80). Gecko Moria Prime steht bei Power 89 mit niedriger Evidenzsicherheit: seine frühere Rivalität mit Kaido ist bekannt, der konkrete Kampf ist nicht vollständig dargestellt und die Bewertung behauptet keine Gleichwertigkeit.
 
 ## Matchup-Modell
 
@@ -138,6 +138,17 @@ Die Tests prüfen getrennte Roster, vollständige Paarungsmatrizen, die vom Nutz
 
 Naruto: [Offizielle Naruto-Seite – Shippuden](https://naruto-official.com/en/anime/naruto2) · [Origins of Ninshu / Indra und Ashura](https://naruto-official.com/en/anime/naruto2/list?episode=the_origins_of_ninshu_the_two_souls%2C_indra_and_ashura&page=1) · [Six Paths / Finale](https://naruto-official.com/en/news/01_1355) · [Hashirama](https://naruto-official.com/en/news/01_1627) · [Tobirama](https://naruto-official.com/de/news/01_1694) · [Minato](https://naruto-official.com/en/news/01_1517) · [Might Guy](https://naruto-official.com/en/news/01_1673) · [Madara](https://naruto-official.com/en/news/01_1333) · [DMS Kakashi](https://naruto-official.com/en/anime/naruto2/list/01_859) · [The Last](https://naruto.fandom.com/wiki/The_Last:_Naruto_the_Movie).
 
-One Piece: [Offizielle Kapitelübersicht](https://www.viz.com/shonenjump/chapters/one-piece) · [Kapitel 1198](https://www.viz.com/shonenjump/one-piece-chapter-1198/chapter/52017) · [OPwiki – aktuelle Kapitel](https://opwiki.org/wiki/Aktuelle_Kapitel) · [Haki-Übersicht](https://onepiece.fandom.com/wiki/Haki).
+One Piece: [MANGA Plus – aktuelle Kapitel](https://mangaplus.shueisha.tv/truyen-tranh/one-piece-english-1-en) · [OPwiki – aktuelle Kapitel](https://opwiki.org/wiki/Aktuelle_Kapitel) · [Haki-Übersicht](https://onepiece.fandom.com/wiki/Haki) · [Sanji Kapitel 1197: Haki-Einordnung](https://www.grandlinearchives.com/chapters/1197).
 
 Alle Punktwerte und Siegchancen sind eigene Fan-Schätzungen. Offizielle Quellen belegen Handlungen, Fähigkeiten und Feats, nicht die hier verwendete 0–100-Skala. Fanprojekt, keine Verbindung zu den Rechteinhabern.
+
+## Grand Line Draft 6.1.0 · One-Piece-Balance-Update (14.12.2026)
+
+- Manga-Stichtag: **Kapitel 1201 (07.12.2026)**. Kapitel 1202 ist offiziell für den 20.12.2026 angekündigt.
+- Classic-Teamwertung One Piece von 68/14/14/4 auf **62/20/14/4** geändert: Power Level 62 %, bestätigtes Haki 20 %, Fähigkeiten/Nutzwert 14 %, Vielseitigkeit 4 %. Unbekannte Haki-Meisterschaft bleibt ausgeschlossen statt als 0 gezählt zu werden.
+- Einzelduell-Rating: **Power 49 %, bestätigtes Haki 16 %**, Fähigkeiten 12 %, Vielseitigkeit 3 %, Angriff 5 %, Defensive 5 %, Tempo 4 %, Ausdauer 4 %, Battle IQ 2 %. Damit wandern auch in den Matchups sechs Prozentpunkte von Power zu Haki.
+- Power Level: Prime Oden 94, Kizaru 93, Marco 89, Ashura Doji 82, Cracker 84, Smoothie 85, Queen 86, Kid 88, Boa Hancock 87, Koby 84. Beckman wurde auf 89 mit seiner Begründung synchronisiert; Urouge steigt auf 82.
+- Haki: Big Mom 95, Luffy bleibt 97, Koby 89, Ashura Doji 85. Luffys Haki-Anzeige und Sekundärfelder wurden auf 97 korrigiert. Sanji bleibt bei Gesamt-Haki 94 aufgrund seines fortgeschrittenen Rüstungshaki; Königshaki wird nicht als bestätigt geführt, solange Killinghams Vermutung nicht eindeutig bestätigt ist.
+- Alle 140 One-Piece-Profile wurden einzeln auf Power/Haki und Datenkonsistenz geprüft. Die 9.730 Einzelduell-Paarungen wurden mit 15.000 aggregierten Binomial-Monte-Carlo-Ziehungen pro Paar neu berechnet. Frühere Konter-/Anker-Anpassungen wurden als Kalibrierungswerte nachvollziehbar erhalten.
+- Naruto-Ratings, Naruto-Gewichtung und die separate Naruto-Matrix bleiben unverändert.
+- Vollständige Änderungsbegründungen: `BALANCE_REVIEW_2026-12-14.md`; aktuelle Exporttabellen: `POWER_MATRIX_V6_1_RANKINGS.csv` und `POWER_MATRIX_V6_1_MATCHUPS.csv`.
