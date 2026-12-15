@@ -48,7 +48,7 @@ def http_session() -> requests.Session:
     return session
 
 st.set_page_config(
-    page_title="Grand Line Draft · Dual Anime Edition 6.1.0",
+    page_title="Grand Line Draft · Dual Anime Edition 6.2.0",
     page_icon="🏴‍☠️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -80,7 +80,7 @@ AUTOSAVE_FILE = SAVE_DIR / "autosave.json"
 PORTRAIT_LINKS_FILE = BASE_DIR / "portrait_links.json"
 API_BASE = None if IS_NARUTO else "https://onepieceapi.com/api/characters"
 FANDOM_API = "https://naruto.fandom.com/api.php" if IS_NARUTO else "https://onepiece.fandom.com/api.php"
-USER_AGENT = "GrandLineDraft/6.1.0 (dual-anime fan game; isolated One Piece and Naruto datasets)"
+USER_AGENT = "GrandLineDraft/6.2.0 (dual-anime fan game; isolated One Piece and Naruto datasets)"
 PORTRAIT_DIR.mkdir(exist_ok=True)
 
 # Local custom component: animation and drag-and-drop run in the browser rather
@@ -964,7 +964,7 @@ def online_can_control(player_key: str, variant: str | None = None) -> bool:
 def current_game_state() -> dict[str, Any]:
     state = {key: st.session_state.get(key) for key in GAME_STATE_KEYS if key in st.session_state}
     state["anime_universe"] = ACTIVE_UNIVERSE
-    return {"app": "Grand Line Draft 6.1.0", "schema_version": 4,
+    return {"app": "Grand Line Draft 6.2.0", "schema_version": 4,
             "saved_at": datetime.now().astimezone().isoformat(timespec="seconds"), "state": state}
 
 
@@ -1079,7 +1079,7 @@ def make_portable_backup() -> bytes:
     persist_game_state()
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-        wanted = ["app.py", "characters.json", "character_ratings.json", "matchup_results.json.gz", "portrait_links.json", "requirements.txt", "README.md", "CHANGELOG_6_0.md", "ONLINE_SETUP.md", "online_schema.sql", "cloud_portraits_schema.sql", "POWER_MATRIX_V6_1_REVIEW.md", "POWER_MATRIX_V6_1_RANKINGS.csv", "POWER_MATRIX_V6_1_MATCHUPS.csv", "generate_power_matrix.py", "BALANCE_REVIEW_2026-12-14.md", "CHANGELOG_6_1_0.md", "POWER_MATRIX_NARUTO_RANKINGS.csv", "POWER_MATRIX_NARUTO_MATCHUPS.csv", "Start_GrandLineDraft.bat", "CHANGELOG_5_0_2.md"]
+        wanted = ["app.py", "characters.json", "character_ratings.json", "matchup_results.json.gz", "portrait_links.json", "requirements.txt", "README.md", "CHANGELOG_6_0.md", "ONLINE_SETUP.md", "online_schema.sql", "cloud_portraits_schema.sql", "POWER_MATRIX_V6_2_REVIEW.md", "POWER_MATRIX_V6_2_RANKINGS.csv", "POWER_MATRIX_V6_2_MATCHUPS.csv", "generate_power_matrix.py", "BALANCE_REVIEW_2026-12-15.md", "CHANGELOG_6_2_0.md", "POWER_MATRIX_NARUTO_RANKINGS.csv", "POWER_MATRIX_NARUTO_MATCHUPS.csv", "Start_GrandLineDraft.bat", "CHANGELOG_5_0_2.md"]
         for filename in wanted:
             item = BASE_DIR / filename
             if item.exists():
@@ -4012,7 +4012,7 @@ with hero_left:
     if IS_NARUTO:
         hero_html = '''<div class="brand-row"><div class="hero-mark">忍</div><div><div class="eyebrow">THE SHINOBI AUCTION GAME</div><h1>GRAND LINE <span class="gold">DRAFT</span></h1><div class="hero-sub">DUAL ANIME EDITION · NARUTO SHIPPUDEN + THE LAST · OHNE BORUTO &nbsp;·&nbsp; Stelle dein Shinobi-Team zusammen. Überbiete deinen Rivalen.</div></div></div>'''
     else:
-        hero_html = '''<div class="brand-row"><div class="hero-mark">☠</div><div><div class="eyebrow">THE PIRATE AUCTION GAME</div><h1>GRAND LINE <span class="gold">DRAFT</span></h1><div class="hero-sub">DUAL ANIME EDITION 6.1.0 · ONE PIECE / NARUTO SHIPPUDEN &nbsp;·&nbsp; Stelle dein Team zusammen. Überbiete deinen Rivalen. Gewinne den Draft.</div></div></div>'''
+        hero_html = '''<div class="brand-row"><div class="hero-mark">☠</div><div><div class="eyebrow">THE PIRATE AUCTION GAME</div><h1>GRAND LINE <span class="gold">DRAFT</span></h1><div class="hero-sub">DUAL ANIME EDITION 6.2.0 · ONE PIECE / NARUTO SHIPPUDEN &nbsp;·&nbsp; Stelle dein Team zusammen. Überbiete deinen Rivalen. Gewinne den Draft.</div></div></div>'''
     st.markdown(hero_html, unsafe_allow_html=True)
 with hero_right:
     active_ai_mode = rank_is_ai_mode() if st.session_state.get("draft_variant", "classic") == "ranking" else is_ai_mode()
@@ -4036,7 +4036,7 @@ with mode_b:
 if st.session_state.draft_variant == "ranking":
     rank_render_mode()
     persist_game_state()
-    st.markdown('<div class="footer-note">GRAND LINE DRAFT · DUAL ANIME EDITION 6.1.0 · ONE PIECE / NARUTO SHIPPUDEN · Fan-Modell.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="footer-note">GRAND LINE DRAFT · DUAL ANIME EDITION 6.2.0 · ONE PIECE / NARUTO SHIPPUDEN · Fan-Modell.</div>', unsafe_allow_html=True)
     st.stop()
 
 st.markdown('<div class="stat-strip">' + html_stat("Charaktere im Pool", f'<span>{remaining_count}</span> / {len(get_characters())}') + html_stat("Auktionen abgeschlossen", f'<span>{num_sold}</span>') + html_stat("Startbudget", f'<span>{money(START_BUDGET)}</span> p. P.') + html_stat("Teamgröße", '<span>5</span> Slots') + '</div>', unsafe_allow_html=True)

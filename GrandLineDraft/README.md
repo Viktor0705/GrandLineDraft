@@ -1,4 +1,4 @@
-# Grand Line Draft · Dual Anime Edition 6.1.0
+# Grand Line Draft · Dual Anime Edition 6.2.0
 
 Ein gemeinsames Draft-Spiel mit zwei auswählbaren Anime-Universen: **One Piece** und **Naruto Shippuden**. Der Name und das Auktions-/Draft-Prinzip bleiben erhalten. Charaktere, Bewertungen, Matchups und Spielstände sind pro Universum getrennt. Naruto endet bei **Naruto Shippuden + The Last: Naruto the Movie**; **Boruto ist ausgeschlossen**.
 
@@ -151,4 +151,15 @@ Alle Punktwerte und Siegchancen sind eigene Fan-Schätzungen. Offizielle Quellen
 - Haki: Big Mom 95, Luffy bleibt 97, Koby 89, Ashura Doji 85. Luffys Haki-Anzeige und Sekundärfelder wurden auf 97 korrigiert. Sanji bleibt bei Gesamt-Haki 94 aufgrund seines fortgeschrittenen Rüstungshaki; Königshaki wird nicht als bestätigt geführt, solange Killinghams Vermutung nicht eindeutig bestätigt ist.
 - Alle 140 One-Piece-Profile wurden einzeln auf Power/Haki und Datenkonsistenz geprüft. Die 9.730 Einzelduell-Paarungen wurden mit 15.000 aggregierten Binomial-Monte-Carlo-Ziehungen pro Paar neu berechnet. Frühere Konter-/Anker-Anpassungen wurden als Kalibrierungswerte nachvollziehbar erhalten.
 - Naruto-Ratings, Naruto-Gewichtung und die separate Naruto-Matrix bleiben unverändert.
-- Vollständige Änderungsbegründungen: `BALANCE_REVIEW_2026-12-14.md`; aktuelle Exporttabellen: `POWER_MATRIX_V6_1_RANKINGS.csv` und `POWER_MATRIX_V6_1_MATCHUPS.csv`.
+- Vollständige Änderungsbegründungen: `BALANCE_REVIEW_2026-12-14.md`; aktuelle Exporttabellen: `POWER_MATRIX_V6_2_RANKINGS.csv` und `POWER_MATRIX_V6_2_MATCHUPS.csv`.
+
+
+## Power-Level-Update 6.2.0 (15.12.2026)
+
+- Scopper Gaban 94, Benn Beckman 92, Marco 90; King 89 auf Katakuri-Niveau, Rob Lucci 88.
+- Saturn 93; Shamrock 91; Garling 90; Ju Peter 88. Die Gorosei-/Heilige-Ritter-Werte bleiben wegen begrenzter vollständiger Einzelkämpfe teils niedrig-konfident.
+- Lucky Roux 87, Yasopp 86, Crocodile 86, Shiryu 86, Magellan 87, Ace 85, Jack 82, Vergo 79, Kaku 82, Perospero 82.
+- Van Augur 84, Burgess 81, Brook 77, Ivankov 76, Smoker 76; Momonosuke 70.
+- Alle 140 Charaktere haben einen v6.2.0-Power-Audit-Eintrag. 25 Profile wurden angepasst, 115 blieben nach Prüfung unverändert.
+- Alle 9.730 One-Piece-Matchups wurden mit 15.000 Ziehungen pro Paar neu berechnet. Die Einzelduell-Gewichte bleiben unverändert.
+- Naruto-Roster, -Bewertungen und -Matchup-Dateien bleiben unverändert.

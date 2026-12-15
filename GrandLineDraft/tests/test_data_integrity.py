@@ -78,8 +78,8 @@ class CharacterDataIntegrityTests(unittest.TestCase):
             "Imu":100, "Joy Boy":100, "Rocks D. Xebec":99,
             "Gol D. Roger":98, "Edward Newgate":98, "Monkey D. Garp":98,
             "Shanks":97, "Dracule Mihawk":97, "Kaido":96, "Monkey D. Luffy":96,
-            "Charlotte Katakuri":89, "Queen":86, "Donquixote Doflamingo":83, "Gecko Moria (Prime)":89, "Kyros":78, "Ashura Doji":82, "Vergo":82, "Kanjuro":80,
-            "Kozuki Oden":94, "Borsalino (Kizaru)":93, "Marco":89, "Charlotte Cracker":84, "Charlotte Smoothie":85, "Eustass Kid":88, "Boa Hancock":87, "Koby":84,
+            "Charlotte Katakuri":89, "Queen":86, "Donquixote Doflamingo":83, "Gecko Moria (Prime)":89, "Kyros":78, "Ashura Doji":82, "Vergo":79, "Kanjuro":80,
+            "Kozuki Oden":94, "Borsalino (Kizaru)":93, "Marco":90, "Charlotte Cracker":84, "Charlotte Smoothie":85, "Eustass Kid":88, "Boa Hancock":87, "Koby":84,
         }
         for name, power in expected.items():
             self.assertEqual(self.ratings[name]["power"], power, name)
@@ -117,7 +117,7 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         self.assertEqual(method["simulations_per_pair"],15000)
         self.assertEqual(method["unique_pairs"],9730)
         self.assertEqual(method["total_simulated_fights"],145950000)
-        self.assertEqual(self.data["review_summary"]["date"],"2026-12-14")
+        self.assertEqual(self.data["review_summary"]["date"],"2026-12-15")
         self.assertIn("1201", self.data["anime_cutoff"])
         self.assertEqual(self.data["weights"], {"power":0.62,"haki":0.20,"abilities":0.14,"versatility":0.04})
         self.assertEqual(self.data["matchup_method"]["duel_weights"]["haki"], 0.16)
@@ -170,15 +170,15 @@ class CharacterDataIntegrityTests(unittest.TestCase):
                 self.assertEqual(p["ranking_stats"].get("haki"),value,name)
                 self.assertEqual(p["combat_stats"].get("haki_mastery"),value,name)
 
-    def test_v6_1_power_weight_and_matrix_rebuild_metadata(self):
+    def test_v6_2_power_weight_and_matrix_rebuild_metadata(self):
         self.assertEqual(self.data["weights"], {"power":0.62,"haki":0.20,"abilities":0.14,"versatility":0.04})
-        self.assertEqual(self.data["matchup_method"]["version"],"v6.1.0-one-piece-reweighted-haki-20")
+        self.assertEqual(self.data["matchup_method"]["version"],"v6.2.0-one-piece-roster-rebalance")
         self.assertEqual(len(self.matchups),9730)
         self.assertTrue(all("calibration_offset" in row for row in self.matchups))
         self.assertTrue(all("chapter 1201" in row["evidence_cutoff"].lower() for row in self.matchups))
         self.assertEqual(self.ratings["Kozuki Oden"]["power"],94)
         self.assertEqual(self.ratings["Borsalino (Kizaru)"]["power"],93)
-        self.assertEqual(self.ratings["Marco"]["power"],89)
+        self.assertEqual(self.ratings["Marco"]["power"],90)
         self.assertEqual(self.ratings["Ashura Doji"]["power"],82)
         self.assertEqual(self.ratings["Charlotte Cracker"]["power"],84)
         self.assertEqual(self.ratings["Charlotte Smoothie"]["power"],85)
@@ -186,6 +186,27 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         self.assertEqual(self.ratings["Eustass Kid"]["power"],88)
         self.assertEqual(self.ratings["Boa Hancock"]["power"],87)
         self.assertEqual(self.ratings["Koby"]["power"],84)
+
+    def test_v6_2_power_level_rebalance_and_audit(self):
+        expected = {
+            "Scopper Gaban": 94, "Benn Beckman": 92, "Marco": 90, "Jaygarcia Saturn": 93,
+            "Figarland Shamrock": 91, "King": 89, "Rob Lucci": 88, "Figarland Garling": 90,
+            "Shepherd Ju Peter": 88, "Lucky Roux": 87, "Yasopp": 86, "Crocodile": 86,
+            "Shiryu": 86, "Magellan": 87, "Portgas D. Ace": 85, "Jack": 82, "Vergo": 79,
+            "Kaku": 82, "Charlotte Perospero": 82, "Van Augur": 84, "Jesus Burgess": 81,
+            "Brook": 77, "Emporio Ivankov": 76, "Smoker": 76, "Kozuki Momonosuke": 70,
+        }
+        self.assertEqual(self.data["schema_version"], "6.2.0")
+        self.assertEqual(self.data["review_summary"]["updated_character_count_v6_2"], len(expected))
+        self.assertEqual(self.data["review_summary"]["characters_individually_reviewed"], 140)
+        for name, value in expected.items():
+            profile = self.ratings[name]
+            self.assertEqual(profile["power"], value, name)
+            self.assertTrue(profile["v6_2_individual_review"]["reviewed"], name)
+            self.assertEqual(profile["v6_2_individual_review"]["power_new"], value, name)
+        self.assertEqual(self.ratings["King"]["power"], self.ratings["Charlotte Katakuri"]["power"])
+        self.assertEqual(self.ratings["Charlotte Katakuri"]["haki_score"], 89)
+        self.assertEqual(self.ratings["Vergo"]["haki_score"], 85)
 
 
 if __name__ == "__main__":
@@ -217,7 +238,7 @@ class CurrentReleaseModelTests(unittest.TestCase):
 
     def test_requested_power_and_haki_changes(self):
         expected = {
-            "Kozuki Oden": 94, "Borsalino (Kizaru)": 93, "Marco": 89,
+            "Kozuki Oden": 94, "Borsalino (Kizaru)": 93, "Marco": 90,
             "Ashura Doji": 82, "Charlotte Cracker": 84, "Charlotte Smoothie": 85,
             "Queen": 86, "Eustass Kid": 88, "Boa Hancock": 87, "Koby": 84,
         }
