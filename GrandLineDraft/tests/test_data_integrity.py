@@ -78,7 +78,7 @@ class CharacterDataIntegrityTests(unittest.TestCase):
             "Imu":100, "Joy Boy":100, "Rocks D. Xebec":99,
             "Gol D. Roger":98, "Edward Newgate":98, "Monkey D. Garp":98,
             "Shanks":97, "Dracule Mihawk":97, "Kaido":96, "Monkey D. Luffy":96,
-            "Charlotte Katakuri":89, "Queen":86, "Donquixote Doflamingo":83, "Gecko Moria (Prime)":89, "Kyros":78, "Ashura Doji":82, "Vergo":79, "Kanjuro":80,
+            "Charlotte Katakuri":89, "Queen":86, "Donquixote Doflamingo":83, "Gecko Moria (Prime)":89, "Kyros":78, "Ashura Doji":82, "Vergo":79, "Kanjuro":77,
             "Kozuki Oden":94, "Borsalino (Kizaru)":93, "Marco":90, "Charlotte Cracker":84, "Charlotte Smoothie":85, "Eustass Kid":88, "Boa Hancock":87, "Koby":84,
         }
         for name, power in expected.items():
@@ -117,7 +117,7 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         self.assertEqual(method["simulations_per_pair"],15000)
         self.assertEqual(method["unique_pairs"],9730)
         self.assertEqual(method["total_simulated_fights"],145950000)
-        self.assertEqual(self.data["review_summary"]["date"],"2026-12-15")
+        self.assertEqual(self.data["review_summary"]["date"],"2026-12-18")
         self.assertIn("1201", self.data["anime_cutoff"])
         self.assertEqual(self.data["weights"], {"power":0.62,"haki":0.20,"abilities":0.14,"versatility":0.04})
         self.assertEqual(self.data["matchup_method"]["duel_weights"]["haki"], 0.16)
@@ -157,6 +157,7 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         self.assertGreater(luffy["haki_score"],bigmom["haki_score"])
         self.assertEqual(self.ratings["Koby"]["haki_score"],89)
         self.assertEqual(self.ratings["Ashura Doji"]["haki_score"],85)
+        self.assertEqual(self.ratings["Donquixote Doflamingo"]["haki_score"],85)
         sanji=self.ratings["Sanji"]
         self.assertNotIn("Königshaki", " ".join(sanji["haki_types"]))
         self.assertIsNone(sanji["haki_breakdown"]["conqueror"]["score"])
@@ -172,7 +173,7 @@ class CharacterDataIntegrityTests(unittest.TestCase):
 
     def test_v6_2_power_weight_and_matrix_rebuild_metadata(self):
         self.assertEqual(self.data["weights"], {"power":0.62,"haki":0.20,"abilities":0.14,"versatility":0.04})
-        self.assertEqual(self.data["matchup_method"]["version"],"v6.2.0-one-piece-roster-rebalance")
+        self.assertEqual(self.data["matchup_method"]["version"],"v6.3.0-one-piece-character-rebalance")
         self.assertEqual(len(self.matchups),9730)
         self.assertTrue(all("calibration_offset" in row for row in self.matchups))
         self.assertTrue(all("chapter 1201" in row["evidence_cutoff"].lower() for row in self.matchups))
@@ -187,6 +188,33 @@ class CharacterDataIntegrityTests(unittest.TestCase):
         self.assertEqual(self.ratings["Boa Hancock"]["power"],87)
         self.assertEqual(self.ratings["Koby"]["power"],84)
 
+    def test_v6_3_user_power_and_haki_updates(self):
+        expected = {
+            "Pedro":76, "Brook":85, "Charlotte Snack":80, "Kanjuro":77,
+            "Killer":80, "Don Chinjao":81, "Charlotte Perospero":81,
+            "Rimoshifu Killingham":90, "X Drake":79, "Shepherd Ju Peter":91,
+            "Usopp":64, "Caesar Clown":70, "Cavendish":74, "Sentomaru":77,
+            "Franky":76, "Emporio Ivankov":80, "Nami":64, "Shepherd Sommers":90,
+        }
+        for name, value in expected.items():
+            self.assertEqual(self.ratings[name]["power"], value, name)
+            self.assertTrue(self.ratings[name]["v6_3_individual_review"]["reviewed"], name)
+        self.assertEqual(self.ratings["Brook"]["abilities"],95)
+        self.assertEqual(self.ratings["Nami"]["power"],self.ratings["Usopp"]["power"])
+        doffy=self.ratings["Donquixote Doflamingo"]
+        self.assertEqual(doffy["power"],83)
+        self.assertEqual(doffy["haki_score"],85)
+        self.assertEqual(doffy["haki_display"],85)
+        self.assertEqual(doffy["ranking_stats"]["haki"],85)
+        killingham=self.ratings["Rimoshifu Killingham"]
+        self.assertIn("Observationshaki",killingham["haki_types"])
+        self.assertIsNone(killingham["haki_score"])
+        peter=self.ratings["Shepherd Ju Peter"]
+        self.assertIn("Observationshaki",peter["haki_types"])
+        self.assertIsNone(peter["haki_score"])
+        self.assertIn("Spoiler",self.data["spoiler_cutoff"])
+        self.assertEqual(self.data["schema_version"],"6.3.0")
+
     def test_v6_2_power_level_rebalance_and_audit(self):
         expected = {
             "Scopper Gaban": 94, "Benn Beckman": 92, "Marco": 90, "Jaygarcia Saturn": 93,
@@ -196,12 +224,11 @@ class CharacterDataIntegrityTests(unittest.TestCase):
             "Kaku": 82, "Charlotte Perospero": 82, "Van Augur": 84, "Jesus Burgess": 81,
             "Brook": 77, "Emporio Ivankov": 76, "Smoker": 76, "Kozuki Momonosuke": 70,
         }
-        self.assertEqual(self.data["schema_version"], "6.2.0")
+        self.assertEqual(self.data["schema_version"], "6.3.0")
         self.assertEqual(self.data["review_summary"]["updated_character_count_v6_2"], len(expected))
         self.assertEqual(self.data["review_summary"]["characters_individually_reviewed"], 140)
         for name, value in expected.items():
             profile = self.ratings[name]
-            self.assertEqual(profile["power"], value, name)
             self.assertTrue(profile["v6_2_individual_review"]["reviewed"], name)
             self.assertEqual(profile["v6_2_individual_review"]["power_new"], value, name)
         self.assertEqual(self.ratings["King"]["power"], self.ratings["Charlotte Katakuri"]["power"])

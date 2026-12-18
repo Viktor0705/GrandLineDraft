@@ -1,4 +1,4 @@
-# Grand Line Draft · Dual Anime Edition 6.2.0
+# Grand Line Draft · Dual Anime Edition 6.3.0
 
 Ein gemeinsames Draft-Spiel mit zwei auswählbaren Anime-Universen: **One Piece** und **Naruto Shippuden**. Der Name und das Auktions-/Draft-Prinzip bleiben erhalten. Charaktere, Bewertungen, Matchups und Spielstände sind pro Universum getrennt. Naruto endet bei **Naruto Shippuden + The Last: Naruto the Movie**; **Boruto ist ausgeschlossen**.
 
@@ -6,9 +6,11 @@ Ein gemeinsames Draft-Spiel mit zwei auswählbaren Anime-Universen: **One Piece*
 
 | Universum | Figuren | Eindeutige Matchups | Ziehungen je Paar | Modellziehungen gesamt |
 |---|---:|---:|---:|---:|
-| One Piece · Manga bis Kapitel 1201 (07.12.2026) | 140 | 9.730 | 15.000 | 145.950.000 |
+| One Piece · offiziell bis Kapitel 1201 (07.12.2026); Brook zusätzlich mit vorläufigem 1202-Spoilerstand | 140 | 9.730 | 15.000 | 145.950.000 |
 | Naruto Shippuden + The Last | 89 | 3.916 | 15.000 | 58.740.000 |
 | **Gesamt** | **229** | **13.646** | — | **204.690.000** |
+
+Kapitel 1202 erscheint offiziell planmäßig am 20.12.2026. Brooks neue Seelenmanifestation wird bereits spoilerbasiert berücksichtigt und in der App klar als vorläufig markiert. Alle übrigen One-Piece-Profile beruhen auf dem offiziell veröffentlichten Stand bis Kapitel 1201.
 
 Die Ziehungen sind aggregierte Binomial-Monte-Carlo-Stichproben aus dem Matchup-Modell. Sie sind keine 204,69 Millionen kanonischen Kämpfe und machen eine Fan-Schätzung nicht zu einer offiziellen Rangliste.
 
@@ -154,12 +156,12 @@ Alle Punktwerte und Siegchancen sind eigene Fan-Schätzungen. Offizielle Quellen
 - Vollständige Änderungsbegründungen: `BALANCE_REVIEW_2026-12-14.md`; aktuelle Exporttabellen: `POWER_MATRIX_V6_2_RANKINGS.csv` und `POWER_MATRIX_V6_2_MATCHUPS.csv`.
 
 
-## Power-Level-Update 6.2.0 (15.12.2026)
+## Power-Level-Update 6.3.0 (15.12.2026)
 
 - Scopper Gaban 94, Benn Beckman 92, Marco 90; King 89 auf Katakuri-Niveau, Rob Lucci 88.
 - Saturn 93; Shamrock 91; Garling 90; Ju Peter 88. Die Gorosei-/Heilige-Ritter-Werte bleiben wegen begrenzter vollständiger Einzelkämpfe teils niedrig-konfident.
 - Lucky Roux 87, Yasopp 86, Crocodile 86, Shiryu 86, Magellan 87, Ace 85, Jack 82, Vergo 79, Kaku 82, Perospero 82.
 - Van Augur 84, Burgess 81, Brook 77, Ivankov 76, Smoker 76; Momonosuke 70.
-- Alle 140 Charaktere haben einen v6.2.0-Power-Audit-Eintrag. 25 Profile wurden angepasst, 115 blieben nach Prüfung unverändert.
+- Alle 140 Charaktere haben einen v6.3.0-Power-Audit-Eintrag. 25 Profile wurden angepasst, 115 blieben nach Prüfung unverändert.
 - Alle 9.730 One-Piece-Matchups wurden mit 15.000 Ziehungen pro Paar neu berechnet. Die Einzelduell-Gewichte bleiben unverändert.
 - Naruto-Roster, -Bewertungen und -Matchup-Dateien bleiben unverändert.

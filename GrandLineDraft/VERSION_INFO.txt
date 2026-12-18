@@ -1,15 +1,15 @@
-Grand Line Draft · Dual Anime Edition 6.2.0
+Grand Line Draft · Dual Anime Edition 6.3.0
 
 Game engine: based on the user-provided GrandLineDraft 5.0.4 ZIP and 6.0.3 dual-anime release.
 Universes: One Piece (140 characters) and Naruto Shippuden + The Last (89 active profiles; standalone Bijū excluded; no Boruto).
 Total: 229 active profiles, 13,646 unique pairings, 15,000 binomial Monte Carlo draws per pairing.
-One Piece cutoff: Manga chapter 1201 (07.12.2026), reviewed 15.12.2026.
+One Piece official cutoff: Manga chapter 1201 (07.12.2026), reviewed 18.12.2026. Brook additionally has a clearly marked provisional chapter-1202 spoiler update; chapter 1202 is scheduled for 20.12.2026.
 
 One Piece classic team weights: Power 62%, confirmed Haki 20%, abilities 14%, versatility 4%.
 One Piece duel weights: Power 49%, confirmed Haki 16%, abilities 12%, versatility 3%, offense 5%, defense 5%, speed 4%, endurance 4%, Battle IQ 2%.
 Naruto weights and ratings unchanged: classic team Power 68%, Chakra 16%, abilities 16%; separate Naruto duel matrix.
 
-One Piece: 9,730 unique pairs × 15,000 draws = 145,950,000 outcomes.
+One Piece: 9,730 unique pairs × 15,000 draws = 145,950,000 outcomes. v6.3.0 includes 18 Power-Level updates and a Doflamingo Haki adjustment.
 Naruto: 3,916 unique pairs × 15,000 draws = 58,740,000 outcomes.
 Total across both universes: 204,690,000 binomial Monte Carlo draws.
 

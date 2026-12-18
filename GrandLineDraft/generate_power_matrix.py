@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the One Piece matchup matrix for Grand Line Draft 6.2.0.
+"""Regenerate the One Piece matchup matrix for Grand Line Draft 6.3.0.
 
 Run from the project root: python generate_power_matrix.py
 The script never alters Naruto data. It preserves prior counter/manual calibration
@@ -13,7 +13,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parent
 RATINGS=ROOT/'character_ratings.json'
 MATCHUPS=ROOT/'matchup_results.json.gz'
-N=15000; SCALE=5.8; SEED=20261215
+N=15000; SCALE=5.8; SEED=20261218
 WEIGHTS={"power":.49,"haki":.16,"abilities":.12,"versatility":.03,"offense":.05,"defense":.05,"speed":.04,"endurance":.04,"battle_iq":.02}
 
 def duel_rating(p):
@@ -46,16 +46,17 @@ def main():
         r=dict(row); r.update({"winner_lean":a if p>=.5 else b,"a_wins_simulated":wa,"b_wins_simulated":wb,"simulations_per_pair":N,
           "a_win_probability":round(q,3),"win_probability":round(q,3),"expected_a_win_probability":round(100*p,3),
           "base_score_gap":round(gap,6),"matchup_modifier":round(mod,6),"calibration_offset":round(offset,6),
-          "simulation_method":"v6.2.0 binomial Monte Carlo; duel score weights Power 49%, confirmed Haki 16%, abilities 12%, versatility 3%, offense 5%, defense 5%, speed 4%, endurance 4%, Battle IQ 2%; logistic scale 5.8; seed 20261215.",
-          "evidence_cutoff":"One Piece manga chapter 1201 · 07.12.2026","monte_carlo_standard_error_pp":round(100*math.sqrt(p*(1-p)/N),4)})
+          "simulation_method":"v6.3.0 binomial Monte Carlo; duel score weights Power 49%, confirmed Haki 16%, abilities 12%, versatility 3%, offense 5%, defense 5%, speed 4%, endurance 4%, Battle IQ 2%; logistic scale 5.8; seed 20261215.",
+          "evidence_cutoff":"One Piece manga chapter 1201 · 07.12.2026",
+          "provisional_spoiler_basis":"Brook only: pre-release chapter-1202 spoiler summary checked 18.12.2026; official release scheduled 20.12.2026","monte_carlo_standard_error_pp":round(100*math.sqrt(p*(1-p)/N),4)})
         out.append(r)
     assert len(out)==len(chars)*(len(chars)-1)//2
     assert len({tuple(sorted((r['a'],r['b']))) for r in out})==len(out)
     with gzip.open(MATCHUPS,'wt',encoding='utf-8',compresslevel=9) as f: json.dump(out,f,ensure_ascii=False,separators=(',',':'))
-    with (ROOT/'POWER_MATRIX_V6_2_MATCHUPS.csv').open('w',encoding='utf-8-sig',newline='') as f:
+    with (ROOT/'POWER_MATRIX_V6_3_MATCHUPS.csv').open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f,delimiter=';'); w.writerow(['Charakter A','Charakter B','A Gewinnchance %','B Gewinnchance %','A Siege / 15000','B Siege / 15000','Konfidenz','Begründung','Spezialfaktoren'])
         for r in out: w.writerow([r['a'],r['b'],r['a_win_probability'],round(100-r['a_win_probability'],3),r['a_wins_simulated'],r['b_wins_simulated'],r['confidence'],r['reason'],' | '.join(r.get('special_factors',[]))])
-    ranking_path=ROOT/'POWER_MATRIX_V6_2_RANKINGS.csv'
+    ranking_path=ROOT/'POWER_MATRIX_V6_3_RANKINGS.csv'
     ranked=sorted(chars.items(), key=lambda item:(-float(item[1].get('power',0)), item[0]))
     with ranking_path.open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f,delimiter=';'); w.writerow(['Rang','Charakter','Power Level','Haki Gesamt','Haki Status','Fähigkeiten','Vielseitigkeit','Kopfgeld','Konfidenz','Begründung'])
